@@ -2,18 +2,6 @@
 import { ref, computed } from 'vue'
 import cardJSON from '@/assets/cards.json'
 
-interface Card {
-  name: string
-  image_url: string
-  id: number
-  expansion: {
-    code: string
-    game_id: number
-    id: number
-    name: string
-  }
-}
-
 const searchQuery = ref('')
 const cardsData = cardJSON as Card[]
 const cards = ref(cardsData)
@@ -27,11 +15,11 @@ const filteredCards = computed(() => {
 
 const selectCard = (card: Card) => {
   searchQuery.value = ''
-  emit('click', card)
+  emit('select-card', card)
 }
 
 const emit = defineEmits<{
-  (e: 'click', card: Card): void
+  (e: 'select-card', card: Card): void
 }>()
 </script>
 <template>
