@@ -4,7 +4,7 @@
   <header></header>
 
   <main>
-    <div></div>
+    <div class="text-red-500">Test</div>
   </main>
 </template>
 
