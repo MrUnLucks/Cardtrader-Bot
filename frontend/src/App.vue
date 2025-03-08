@@ -1,10 +1,12 @@
-<script setup lang="ts"></script>
+<script setup lang="ts">
+import Searchbar from './components/Searchbar.vue'
+</script>
 
 <template>
   <header></header>
 
   <main>
-    <div class="text-red-500">Test</div>
+    <Searchbar />
   </main>
 </template>
 

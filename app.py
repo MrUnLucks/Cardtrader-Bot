@@ -4,7 +4,7 @@ from flask_cors import CORS
 from pathlib import Path
 
 # instantiate the app
-app = Flask(__name__, static_folder='output2')
+app = Flask(__name__, static_folder='output')
 app.config.from_object(__name__)
 
 # enable CORS

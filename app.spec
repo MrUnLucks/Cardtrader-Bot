@@ -10,7 +10,7 @@ import os
 #    (os.path.join('frontend', 'dist', '*'), 'frontend/dist')
 #]
 datas = [
-    (os.path.join('output2', '*'), 'output2')
+    (os.path.join('output', '*'), 'output')
 ]
 
 a = Analysis(
