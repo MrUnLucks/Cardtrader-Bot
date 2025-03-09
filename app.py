@@ -3,33 +3,22 @@ from flask import Flask, send_from_directory, jsonify, request
 from flask_cors import CORS
 from pathlib import Path
 import time
-#module imports
-import requests
-from dotenv import load_dotenv
-import os
-#cardtrader api boilerplate
-load_dotenv()
-CARDTRADER_API_KEY = os.getenv('CARDTRADER_API_KEY')
-headers = {
-        "Authorization": f"Bearer {CARDTRADER_API_KEY}",
-        "Content-Type": "application/json"
-    }
-def make_card_request(card):
-    # print("Submitted card", card)
-    return requests.get(f"https://api.cardtrader.com/api/v2/marketplace/products?blueprint_id={card.get('id')}", headers=headers).json()
+import threading
+from cardtrader_requests import make_card_request
 
-user_card_list = []
+user_card_dict = {}
 
 def start_cron(): 
     while True:
-        if(user_card_list.__len__() == 0):
+        if len(user_card_dict) == 0:
             print("No cards to check")
         else: 
-            for card in user_card_list:
+            for card_id,card in user_card_dict.items():
                 data_received = make_card_request(card)
-                cards_array = data_received.get(str(card.get('id')), [])
+                cards_array = data_received.get(str(card_id), [])
                 if(cards_array.__len__() > 0):
                     first_price = cards_array[0].get('price_cents')
+                    print(card.get('price'))
                     print(first_price)
                     if(first_price < card.get('price')):
                         print("Price is lower than the desired price")
@@ -54,10 +43,15 @@ def serve_index():
 
 @app.route('/api/submitCard', methods=['POST'])
 def submit_card():
-    data = request.get_json()
-    user_card_list.append(data)
-    start_cron()
-    return jsonify(data)
+    card = request.get_json()
+    card_id = card.get('id')
+    user_card_dict[card_id] = card
+    print(user_card_dict)
+    return jsonify(card)
+
+cron_thread = threading.Thread(target=start_cron)
+cron_thread.daemon = True
+cron_thread.start()
 
 if __name__ == '__main__':
     app.run()
