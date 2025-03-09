@@ -10,6 +10,9 @@ declare global {
       name: string
     }
   }
+  interface UserCard extends Card {
+    price: number
+  }
 }
 
 export {}
