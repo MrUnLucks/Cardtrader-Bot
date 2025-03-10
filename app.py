@@ -1,10 +1,10 @@
 # filepath: /d:/Repos/CardtraderBot/app.py
 from flask import Flask, send_from_directory, jsonify, request
 from flask_cors import CORS
-from pathlib import Path
 import time
 import threading
 from cardtrader_requests import make_card_request
+from cache import add_user_card_to_cache
 
 user_card_dict = {}
 
@@ -46,12 +46,12 @@ def submit_card():
     card = request.get_json()
     card_id = card.get('id')
     user_card_dict[card_id] = card
-    print(user_card_dict)
+    add_user_card_to_cache(card)
     return jsonify(card)
 
-cron_thread = threading.Thread(target=start_cron)
-cron_thread.daemon = True
-cron_thread.start()
+# cron_thread = threading.Thread(target=start_cron)
+# cron_thread.daemon = True
+# cron_thread.start()
 
 if __name__ == '__main__':
     app.run()
