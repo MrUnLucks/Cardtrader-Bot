@@ -3,14 +3,16 @@ import os
 
 CACHE_FILE = '__cache.json'
 
-cache = {}
+cache = {
+    'user_cards': {},
+    'alerts': {}
+}
 
 def load_cache():
     global cache
     if os.path.exists(CACHE_FILE) and os.path.getsize(CACHE_FILE) > 0:
         with open(CACHE_FILE, 'r') as f:
             cache = json.load(f)
-    print(cache)
     return cache
 
 def save_cache():
@@ -19,8 +21,6 @@ def save_cache():
 
 def add_user_card_to_cache(card):
     card_id = str(card.get('id'))
-    if 'user_cards' not in cache:
-        cache['user_cards'] = {}
     # if card_id in cache['user_cards']:
     #     print(cache['user_cards'][card_id])
     cache['user_cards'][card_id] = card
@@ -31,5 +31,8 @@ def remove_user_card_from_cache(card_id):
         del cache['user_cards'][card_id]
         save_cache()
 
+def add_card_to_alerts(blueprint_id):
+    cache['alerts'][blueprint_id] = True
+    save_cache()
 
 load_cache()

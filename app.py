@@ -8,7 +8,7 @@ from cache import add_user_card_to_cache
 
 user_card_dict = {}
 
-def start_cron(): 
+def check_cards_price(): 
     while True:
         if len(user_card_dict) == 0:
             print("No cards to check")
@@ -18,8 +18,6 @@ def start_cron():
                 cards_array = data_received.get(str(card_id), [])
                 if(cards_array.__len__() > 0):
                     first_price = cards_array[0].get('price_cents')
-                    print(card.get('price'))
-                    print(first_price)
                     if(first_price < card.get('price')):
                         print("Price is lower than the desired price")
                 else:
@@ -49,7 +47,7 @@ def submit_card():
     add_user_card_to_cache(card)
     return jsonify(card)
 
-# cron_thread = threading.Thread(target=start_cron)
+# cron_thread = threading.Thread(target=check_cards_price)
 # cron_thread.daemon = True
 # cron_thread.start()
 

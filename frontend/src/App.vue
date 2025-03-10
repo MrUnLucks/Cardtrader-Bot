@@ -15,7 +15,7 @@ const userCards = ref<UserCard[]>([])
 const setPrice = (card: UserCard, price: number) => {
   userCards.value.find((boxtile) => card.id === boxtile.id)!.price = price
 }
-const startCron = async (card: UserCard) => {
+const submitCard = async (card: UserCard) => {
   try {
     const response = await axios.post('http://localhost:5000/api/submitCard', card)
     console.log(response)
@@ -34,7 +34,7 @@ const startCron = async (card: UserCard) => {
       <BoxTile
         :card="card"
         @set-price="(price) => setPrice(card, price)"
-        @start="startCron(card)"
+        @start="submitCard(card)"
       />
     </template>
   </main>
