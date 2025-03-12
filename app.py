@@ -4,7 +4,7 @@ from flask_cors import CORS
 import time
 import threading
 from cardtrader_requests import make_card_request
-from cache import add_user_card_to_cache
+from cache import add_user_card_to_cache,cache
 
 user_card_dict = {}
 
@@ -44,8 +44,18 @@ def submit_card():
     card = request.get_json()
     card_id = card.get('id')
     user_card_dict[card_id] = card
-    add_user_card_to_cache(card)
     return jsonify(card)
+
+@app.route('/api/updateUserCards', methods=['POST'])
+def update_user_cards():
+    user_card_dict = request.get_json()
+    add_user_card_to_cache(request.get_json())
+    return jsonify(user_card_dict)
+
+@app.route('/api/getUserCards', methods=['GET'])
+def get_user_cards():
+    print(jsonify(cache['user_cards']))
+    return jsonify(cache['user_cards'])
 
 # cron_thread = threading.Thread(target=check_cards_price)
 # cron_thread.daemon = True

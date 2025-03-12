@@ -19,11 +19,11 @@ def save_cache():
     with open(CACHE_FILE, 'w') as f:
         json.dump(cache, f)
 
-def add_user_card_to_cache(card):
-    card_id = str(card.get('id'))
+def add_user_card_to_cache(cards):
+    # card_id = str(card.get('id'))
     # if card_id in cache['user_cards']:
     #     print(cache['user_cards'][card_id])
-    cache['user_cards'][card_id] = card
+    cache['user_cards'] = cards
     save_cache()
 
 def remove_user_card_from_cache(card_id):
