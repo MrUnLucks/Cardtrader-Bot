@@ -7,13 +7,15 @@ import BoxTileLogicWrapper from './components/BoxTileLogicWrapper.vue'
 const userCards = ref<UserCard[]>([])
 
 onMounted(() => {
-  axios.get('http://localhost:5000/api/getUserCards').then((res) => {
-    userCards.value = res.data ?? []
-  })
+  //Load cached user cards
+  axios
+    .get('http://localhost:5000/api/getUserCards')
+    .then((res) => (userCards.value = res.data))
+    .catch((err) => err)
 })
 
-const selectCard = async (card: Card) => {
-  if (userCards.value.findIndex((el) => el.id === card.id) !== -1) return
+const selectCard = (card: Card) => {
+  if (userCards.value.findIndex((el) => el.id === card.id) !== -1) return undefined
   userCards.value.push({ ...card, price: 0 })
   updateUserCards()
 }

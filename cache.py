@@ -4,7 +4,7 @@ import os
 CACHE_FILE = '__cache.json'
 
 cache = {
-    'user_cards': {},
+    'user_cards': [],
     'alerts': {}
 }
 
