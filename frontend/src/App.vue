@@ -1,10 +1,16 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onMounted, ref } from 'vue'
 import axios from 'axios'
 import Searchbar from './components/Searchbar.vue'
 import BoxTileLogicWrapper from './components/BoxTileLogicWrapper.vue'
 
 const userCards = ref<UserCard[]>([])
+
+onMounted(() => {
+  axios.get('http://localhost:5000/api/getUserCards').then((res) => {
+    userCards.value = res.data
+  })
+})
 
 const selectCard = async (card: Card) => {
   if (userCards.value.findIndex((el) => el.id === card.id) !== -1) return
