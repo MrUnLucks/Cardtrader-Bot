@@ -4,7 +4,7 @@ import axios from 'axios'
 import Searchbar from './components/Searchbar.vue'
 import BoxTileLogicWrapper from './components/BoxTileLogicWrapper.vue'
 
-const userCards = ref<UserCard[]>([])
+const userCards = ref<{ [id: string]: UserCard }>({})
 
 onMounted(() => {
   //Load cached user cards
@@ -15,18 +15,18 @@ onMounted(() => {
 })
 
 const selectCard = (card: Card) => {
-  if (userCards.value.findIndex((el) => el.id === card.id) !== -1) return undefined
-  userCards.value.push({ ...card, price: 0 })
-  updateUserCards()
+  if (userCards.value[card.id.toString()]) return undefined
+  userCards.value[card.id.toString()] = { ...card, price: 0 }
+  updateUserCard({ ...card, price: 0 })
 }
 
 const setPrice = (card: UserCard, price: number) => {
-  userCards.value.find((boxtile) => card.id === boxtile.id)!.price = price
-  updateUserCards()
+  userCards.value[card.id].price = price
+  updateUserCard({ ...card, price })
 }
 
-const updateUserCards = () => {
-  axios.post('http://localhost:5000/api/updateUserCards', userCards.value)
+const updateUserCard = (card: UserCard) => {
+  axios.post('http://localhost:5000/api/updateUserCard', card)
 }
 </script>
 
@@ -41,6 +41,7 @@ const updateUserCards = () => {
         @set-price="setPrice(card, $event)"
       />
     </div>
+    {{ userCards }}
   </main>
 </template>
 

@@ -23,15 +23,24 @@ const submitCard = async () => {
   isRunning.value = true
   isServerError.value = false
   try {
-    await axios.post('http://localhost:5000/api/submitCard', cardRef.value)
+    await axios.post('http://localhost:5000/api/updateUserCard', cardRef.value)
   } catch (error) {
     isServerError.value = true
     isRunning.value = false
   }
   isLoading.value = false
 }
+
 const pauseCard = () => {
   isRunning.value = false
+}
+
+const deleteCard = async () => {
+  try {
+    await axios.post('http://localhost:5000/api/deleteCard', { ...cardRef.value })
+  } catch (error) {
+    isServerError.value = true
+  }
 }
 </script>
 <template>
@@ -39,6 +48,7 @@ const pauseCard = () => {
     @start="submitCard"
     @pause="pauseCard"
     @set-price="emit('set-price', $event)"
+    @delete="deleteCard"
     :is-running="isRunning"
     :is-server-error="isServerError"
     :is-loading="isLoading"

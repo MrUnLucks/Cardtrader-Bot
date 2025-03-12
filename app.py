@@ -4,9 +4,10 @@ from flask_cors import CORS
 import time
 import threading
 from cardtrader_requests import make_card_request
-from cache import add_user_card_to_cache,cache
+from cache import add_user_card_to_cache,cache,load_cache,remove_user_card_from_cache
 
-user_card_dict = {}
+
+user_card_dict = load_cache()['user_cards']
 
 def check_cards_price(): 
     while True:
@@ -43,23 +44,25 @@ def serve_index():
 def serve_static(path):
     return send_from_directory(app.static_folder, path)
 
-@app.route('/api/submitCard', methods=['POST'])
-def submit_card():
+@app.route('/api/updateUserCard', methods=['POST'])
+def update_user_card():
     card = request.get_json()
-    card_id = card.get('id')
+    card_id = str(card.get('id'))
     user_card_dict[card_id] = card
-    return jsonify(card)
-
-@app.route('/api/updateUserCards', methods=['POST'])
-def update_user_cards():
-    user_card_dict = request.get_json()
-    add_user_card_to_cache(request.get_json())
+    add_user_card_to_cache(card)
     return jsonify(user_card_dict)
 
 @app.route('/api/getUserCards', methods=['GET'])
 def get_user_cards():
-    print(jsonify(cache['user_cards']))
+    print(cache['user_cards'])
     return jsonify(cache['user_cards'])
+
+@app.route('/api/deleteCard', methods=['POST'])
+def delete_user_card():
+    card_id = request.get_json().get('id')
+    del user_card_dict[card_id]
+    remove_user_card_from_cache(card_id)
+    return jsonify(request.get_json())
 
 # cron_thread = threading.Thread(target=check_cards_price)
 # cron_thread.daemon = True
