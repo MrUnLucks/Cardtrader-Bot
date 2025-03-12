@@ -22,10 +22,7 @@ def save_cache():
 
 def add_user_card_to_cache(card):
     card_id = str(card.get('id'))
-    print('card_id:', card_id) 
-    print(cache['user_cards'])
     cache['user_cards'][card_id] = card
-    print('cache:', cache) 
     save_cache()
 
 def remove_user_card_from_cache(card_id):

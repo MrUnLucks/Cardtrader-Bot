@@ -54,7 +54,6 @@ def update_user_card():
 
 @app.route('/api/getUserCards', methods=['GET'])
 def get_user_cards():
-    print(cache['user_cards'])
     return jsonify(cache['user_cards'])
 
 @app.route('/api/deleteCard', methods=['POST'])

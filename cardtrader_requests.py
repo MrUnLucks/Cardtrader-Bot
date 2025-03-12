@@ -10,5 +10,4 @@ headers = {
         "Content-Type": "application/json"
     }
 def make_card_request(card):
-    # print("Submitted card", card)
     return requests.get(f"https://api.cardtrader.com/api/v2/marketplace/products?blueprint_id={card.get('id')}", headers=headers).json()
