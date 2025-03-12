@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { ref, defineProps, defineEmits, watch } from 'vue'
 import { watchDebounced } from '@vueuse/core'
+import PlayPause from './Icons/PlayPause.vue'
+import Bin from './Icons/Bin.vue'
 
 const props = defineProps<{
   card: UserCard
@@ -12,6 +14,7 @@ const emit = defineEmits<{
   (e: 'set-price', price: number): void
   (e: 'start'): void
   (e: 'pause'): void
+  (e: 'delete'): void
 }>()
 
 const price = ref(props.card.price)
@@ -87,30 +90,21 @@ const clickHandler = () => {
           <p class="absolute top-1/2 right-0 -translate-y-1/2 mr-2 text-gray-500">€</p>
         </div>
       </div>
-      <div
-        @click="clickHandler"
-        class="cursor-pointer h-8 w-8 self-center items-center flex justify-center rounded-lg bg-white opacity-60 hover:opacity-80 transition-opacity duration-300 z-10"
-      >
-        <svg
-          width="20px"
-          height="20px"
-          :viewBox="isRunning ? '0 0 24 24' : '0 0 14 16'"
-          xmlns="http://www.w3.org/2000/svg"
-          class="fill-black w-4 h-4"
+      <div class="box-tile__icons-container flex flex-col gap-2 items-center justify-between">
+        <button
+          @click="clickHandler"
+          class="cursor-pointer h-8 w-8 self-center items-center flex justify-center rounded-lg bg-white opacity-60 hover:opacity-80 transition-opacity duration-300 z-10"
         >
-          <path
-            v-if="isRunning"
-            d="M8 5V19M16 5V19"
-            stroke="#000000"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
-          <path
-            v-else
-            d="m 2 2.5 v 11 c 0 1.5 1.269531 1.492188 1.269531 1.492188 h 0.128907 c 0.246093 0.003906 0.488281 -0.050782 0.699218 -0.171876 l 9.796875 -5.597656 c 0.433594 -0.242187 0.65625 -0.734375 0.65625 -1.226562 c 0 -0.492188 -0.222656 -0.984375 -0.65625 -1.222656 l -9.796875 -5.597657 c -0.210937 -0.121093 -0.453125 -0.175781 -0.699218 -0.175781 h -0.128907 s -1.269531 0 -1.269531 1.5 z m 0 0"
-          />
-        </svg>
+          <PlayPause :is-running="isRunning" />
+        </button>
+        <button
+          :disabled="isRunning"
+          @click="emit('delete')"
+          :class="[isRunning ? 'cursor-not-allowed' : 'hover:bg-red-500/50 cursor-pointer']"
+          class="flex justify-center items-center self-justify-end z-10 p-1 rounded-md transition-colors duration-300"
+        >
+          <Bin :class="isRunning ? 'fill-gray-800' : 'fill-black'" class="h-3 w-3" />
+        </button>
       </div>
     </div>
     <Transition>
