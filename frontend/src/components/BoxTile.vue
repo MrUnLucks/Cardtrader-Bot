@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, defineProps, defineEmits, watch } from 'vue'
+import { watchDebounced } from '@vueuse/core'
 
 const props = defineProps<{
   card: UserCard
@@ -15,15 +16,21 @@ const emit = defineEmits<{
 
 const price = ref(props.card.price)
 
-watch(price, () => {
-  emit('set-price', price.value)
-})
+watchDebounced(
+  price,
+  () => {
+    emit('set-price', price.value)
+  },
+  { debounce: 5000, maxWait: 1000 },
+)
 
 watch(
   () => props.isServerError,
-  () => {
-    error.value = true
-    errorMessage.value = errorMessages.server
+  (newVal) => {
+    if (newVal) {
+      error.value = true
+      errorMessage.value = errorMessages.server
+    }
   },
 )
 

@@ -1,17 +1,24 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import axios from 'axios'
 import Searchbar from './components/Searchbar.vue'
 import BoxTileLogicWrapper from './components/BoxTileLogicWrapper.vue'
 
+const userCards = ref<UserCard[]>([])
+
 const selectCard = async (card: Card) => {
-  // console.log('selected card:', card)
   if (userCards.value.findIndex((el) => el.id === card.id) !== -1) return
   userCards.value.push({ ...card, price: 0 })
+  updateUserCards()
 }
 
-const userCards = ref<UserCard[]>([])
 const setPrice = (card: UserCard, price: number) => {
   userCards.value.find((boxtile) => card.id === boxtile.id)!.price = price
+  updateUserCards()
+}
+
+const updateUserCards = () => {
+  axios.post('http://localhost:5000/api/updateUserCards', userCards.value)
 }
 </script>
 
