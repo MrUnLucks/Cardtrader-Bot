@@ -1,7 +1,12 @@
 <script setup lang="ts">
 import { ref, defineProps, defineEmits, watch } from 'vue'
 
-const props = defineProps<{ card: UserCard; isRunning: boolean }>()
+const props = defineProps<{
+  card: UserCard
+  isRunning: boolean
+  isServerError: boolean
+  isLoading: boolean
+}>()
 const emit = defineEmits<{
   (e: 'set-price', price: number): void
   (e: 'start'): void
@@ -10,15 +15,31 @@ const emit = defineEmits<{
 
 const price = ref(props.card.price)
 
+watch(price, () => {
+  emit('set-price', price.value)
+})
+
+watch(
+  () => props.isServerError,
+  () => {
+    error.value = true
+    errorMessage.value = errorMessages.server
+  },
+)
+
+// Error Handling
 const error = ref(false)
 
 const errorMessages = {
   priceNotNull: 'Please specify a price',
+  server: 'Server error (Error code: 01)',
 }
 const errorMessage = ref('')
 
+//Click Handling
 const clickHandler = () => {
   error.value = false
+  if (props.isLoading) return
   if (!props.isRunning && !price.value) {
     errorMessage.value = errorMessages.priceNotNull
     return (error.value = true)
@@ -29,9 +50,9 @@ const clickHandler = () => {
 <template>
   <div
     class="box-tile__main-container relative rounded-lg border-2 transition-all duration-1000"
-    :class="[isRunning ? 'border-green-300 ' : 'border-red-400 ']"
+    :class="[isLoading ? 'border-orange-300' : isRunning ? 'border-green-300 ' : 'border-red-400 ']"
   >
-    <div class="box-tile__background-image overflow-hidden z-0 absolute inset-0">
+    <div class="box-tile__background-image overflow-hidden z-0 absolute inset-0 rounded-lg">
       <img
         :src="card.image_url"
         class="opacity-50 scale-200 translate-y-1/30 translate-x-1/3 blur-xxs grayscale rounded-lg"
@@ -39,7 +60,7 @@ const clickHandler = () => {
     </div>
     <div
       class="box-tile__background-drop absolute inset-0 transition-all duration-1000"
-      :class="[isRunning ? 'bg-green-300/30' : 'bg-red-400/30']"
+      :class="[isLoading ? 'bg-orange-300/30' : isRunning ? 'bg-green-300/30' : 'bg-red-400/30']"
     />
     <div class="box-tile__paragraphs-container p-2 flex gap-2 w-full">
       <img :src="card.image_url" class="w-20 h-28 rounded-md z-10" />
@@ -88,7 +109,7 @@ const clickHandler = () => {
     <Transition>
       <p
         v-if="error"
-        class="box-tile__error-message text-xs text-center rounded-sm mx-2 absolute top-0 right-0 left-0"
+        class="box-tile__error-message text-xs text-center rounded-sm mx-2 absolute bottom-0 translate-y-full right-0 left-0"
       >
         {{ errorMessage }}
       </p>

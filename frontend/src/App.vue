@@ -1,9 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import Searchbar from './components/Searchbar.vue'
-import BoxTile from './components/BoxTile.vue'
-
-import axios from 'axios'
+import BoxTileLogicWrapper from './components/BoxTileLogicWrapper.vue'
 
 const selectCard = async (card: Card) => {
   // console.log('selected card:', card)
@@ -12,24 +10,8 @@ const selectCard = async (card: Card) => {
 }
 
 const userCards = ref<UserCard[]>([])
-
 const setPrice = (card: UserCard, price: number) => {
   userCards.value.find((boxtile) => card.id === boxtile.id)!.price = price
-}
-
-const isRunning = ref(false)
-
-const submitCard = async (card: UserCard) => {
-  isRunning.value = true
-  try {
-    const response = await axios.post('http://localhost:5000/api/submitCard', card)
-    console.log(response)
-  } catch (error) {
-    console.error('Error submitting cards:', error)
-  }
-}
-const pauseCard = (card: UserCard) => {
-  isRunning.value = false
 }
 </script>
 
@@ -37,14 +19,11 @@ const pauseCard = (card: UserCard) => {
   <main class="min-h-[100vh] p-4 flex flex-col items-center gap-4 text-white">
     <Searchbar @select-card="selectCard" />
     <div class="w-[300px] flex flex-col gap-6">
-      <BoxTile
+      <BoxTileLogicWrapper
         v-for="card in userCards"
         :key="card.id"
-        :is-running="isRunning"
         :card="card"
-        @set-price="(price) => setPrice(card, price)"
-        @start="submitCard(card)"
-        @pause="pauseCard(card)"
+        @set-price="setPrice(card, $event)"
       />
     </div>
   </main>
