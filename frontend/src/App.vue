@@ -8,7 +8,7 @@ const userCards = ref<UserCard[]>([])
 
 onMounted(() => {
   axios.get('http://localhost:5000/api/getUserCards').then((res) => {
-    userCards.value = res.data
+    userCards.value = res.data ?? []
   })
 })
 
