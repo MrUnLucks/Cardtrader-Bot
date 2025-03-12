@@ -39,6 +39,10 @@ def ping_pong():
 def serve_index():
     return send_from_directory(app.static_folder, 'index.html')
 
+@app.route('/<path:path>')
+def serve_static(path):
+    return send_from_directory(app.static_folder, path)
+
 @app.route('/api/submitCard', methods=['POST'])
 def submit_card():
     card = request.get_json()

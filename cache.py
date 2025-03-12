@@ -10,7 +10,9 @@ cache = {
 
 def load_cache():
     global cache
-    if os.path.exists(CACHE_FILE) and os.path.getsize(CACHE_FILE) > 0:
+    if not os.path.exists(CACHE_FILE):
+        save_cache()
+    if os.path.getsize(CACHE_FILE) > 0:
         with open(CACHE_FILE, 'r') as f:
             cache = json.load(f)
     return cache
