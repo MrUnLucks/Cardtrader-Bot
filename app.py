@@ -2,17 +2,13 @@
 from flask import Flask, send_from_directory, jsonify, request
 from flask_cors import CORS
 import time
-import threading
+from apscheduler.schedulers.background import BackgroundScheduler
+from threading import Lock
 from cache import add_user_card_to_cache,cache,load_cache,remove_user_card_from_cache
 from cards_check import check_cards_price
 
-
 user_card_dict = load_cache()['user_cards']
 
-def main_cron_loop(): 
-    while True:
-        check_cards_price(user_card_dict)
-        time.sleep(20)
 # instantiate the app
 app = Flask(__name__, static_folder='output')
 app.config.from_object(__name__)
@@ -54,9 +50,20 @@ def delete_user_card():
     remove_user_card_from_cache(card_id)
     return jsonify(card)
 
-# cron_thread = threading.Thread(target=check_cards_price)
-# cron_thread.daemon = True
-# cron_thread.start()
+job_lock = Lock()
+def check_cards_price_job():
+    if job_lock.locked():
+        print("Previous job is still running, skipping this execution.")
+        return
+    with job_lock:
+        check_cards_price(user_card_dict)
+
+scheduler = BackgroundScheduler()
+scheduler.add_job(func=check_cards_price_job, trigger="interval", seconds=5)
+scheduler.start()
 
 if __name__ == '__main__':
-    app.run()
+    try:
+        app.run()
+    except (KeyboardInterrupt, SystemExit):
+        scheduler.shutdown()

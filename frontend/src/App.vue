@@ -36,7 +36,7 @@ const setPrice = async (card: UserCard, price: number) => {
 
 const updateUserCard = (card: UserCard) => {
   isError.value = false
-  return axios.post('http://localhost:5000/api/updateUserCar', card)
+  return axios.post('http://localhost:5000/api/updateUserCard', card)
 }
 
 const errorMessage = 'Desync between client and server cache, cache may not work properly'
