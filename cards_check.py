@@ -12,7 +12,6 @@ def check_cards_price(user_card_dict):
         for possible_card in cards_array:
             possible_price_cents = possible_card.get('price_cents')
             user_card_price = int(card.get('price', 0))
-            print(possible_price_cents,user_card_price)
             if possible_price_cents < user_card_price:
                 if possible_card['user']['can_sell_sealed_with_ct_zero'] or possible_card['user']['can_sell_via_hub']:
                     print(possible_card.get('name_en'),possible_card.get('id'),possible_card.get('price_cents'))

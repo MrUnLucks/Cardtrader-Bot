@@ -5,7 +5,7 @@ import Searchbar from './components/Searchbar.vue'
 import BoxTileLogicWrapper from './components/BoxTileLogicWrapper.vue'
 import IconDisconnect from './components/Icons/Disconnect.vue'
 
-const userCards = ref<{ [id: string]: UserCard }>({})
+const userCards = ref<UserCards>({})
 
 onMounted(() => {
   //Load cached user cards
@@ -52,6 +52,7 @@ const isError = ref(false)
         :key="card.id"
         :card="card"
         @set-price="setPrice(card, $event)"
+        @delete-card="userCards = $event"
       />
     </div>
     <div v-if="isError" class="group w-full relative flex justify-center">

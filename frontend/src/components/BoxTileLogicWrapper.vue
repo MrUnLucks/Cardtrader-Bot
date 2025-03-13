@@ -4,7 +4,10 @@ import BoxTile from './BoxTile.vue'
 import axios from 'axios'
 
 const props = defineProps<{ card: UserCard }>()
-const emit = defineEmits<{ (e: 'set-price', price: number): void }>()
+const emit = defineEmits<{
+  (e: 'set-price', price: number): void
+  (e: 'delete-card', remainingCards: UserCards): void
+}>()
 
 const cardRef = ref(props.card)
 watch(
@@ -37,7 +40,10 @@ const pauseCard = () => {
 
 const deleteCard = async () => {
   try {
-    await axios.post('http://localhost:5000/api/deleteCard', { ...cardRef.value })
+    const remainingCards = await axios.post('http://localhost:5000/api/deleteCard', {
+      ...cardRef.value,
+    })
+    emit('delete-card', remainingCards.data)
   } catch (error) {
     isServerError.value = true
   }

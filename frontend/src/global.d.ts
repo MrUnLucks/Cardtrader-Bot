@@ -13,6 +13,9 @@ declare global {
   interface UserCard extends Card {
     price: number
   }
+  interface UserCards {
+    [id: string]: UserCard
+  }
 }
 
 export {}
