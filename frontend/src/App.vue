@@ -3,6 +3,7 @@ import { onMounted, ref } from 'vue'
 import axios from 'axios'
 import Searchbar from './components/Searchbar.vue'
 import BoxTileLogicWrapper from './components/BoxTileLogicWrapper.vue'
+import IconDisconnect from './components/Icons/Disconnect.vue'
 
 const userCards = ref<{ [id: string]: UserCard }>({})
 
@@ -14,20 +15,32 @@ onMounted(() => {
     .catch((err) => err)
 })
 
-const selectCard = (card: Card) => {
+const selectCard = async (card: Card) => {
   if (userCards.value[card.id.toString()]) return undefined
   userCards.value[card.id.toString()] = { ...card, price: 0 }
-  updateUserCard({ ...card, price: 0 })
+  try {
+    await updateUserCard({ ...card, price: 0 })
+  } catch (err) {
+    isError.value = true
+  }
 }
 
-const setPrice = (card: UserCard, price: number) => {
+const setPrice = async (card: UserCard, price: number) => {
   userCards.value[card.id].price = price
-  updateUserCard({ ...card, price })
+  try {
+    await updateUserCard({ ...card, price })
+  } catch (err) {
+    isError.value = true
+  }
 }
 
 const updateUserCard = (card: UserCard) => {
-  axios.post('http://localhost:5000/api/updateUserCard', card)
+  isError.value = false
+  return axios.post('http://localhost:5000/api/updateUserCar', card)
 }
+
+const errorMessage = 'Desync between client and server cache, cache may not work properly'
+const isError = ref(false)
 </script>
 
 <template>
@@ -41,7 +54,18 @@ const updateUserCard = (card: UserCard) => {
         @set-price="setPrice(card, $event)"
       />
     </div>
-    {{ userCards }}
+    <div v-if="isError" class="group w-full relative flex justify-center">
+      <IconDisconnect
+        class="fill-red-500 cursor-pointer absolute group-hover:opacity-0 transition-opacity duration-300"
+      />
+      <p
+        class="group-hover:opacity-100 opacity-0 absolute text-red-500 text-sm transition-opacity duration-300"
+      >
+        {{ errorMessage }}
+      </p>
+    </div>
+    <div v-else class="pt-5" />
+    <div class="mt-20"></div>
   </main>
 </template>
 

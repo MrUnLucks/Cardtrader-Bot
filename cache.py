@@ -26,6 +26,7 @@ def add_user_card_to_cache(card):
     save_cache()
 
 def remove_user_card_from_cache(card_id):
+    load_cache()
     if card_id in cache['user_cards']:
         del cache['user_cards'][card_id]
         save_cache()

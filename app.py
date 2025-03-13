@@ -3,26 +3,15 @@ from flask import Flask, send_from_directory, jsonify, request
 from flask_cors import CORS
 import time
 import threading
-from cardtrader_requests import make_card_request
 from cache import add_user_card_to_cache,cache,load_cache,remove_user_card_from_cache
+from cards_check import check_cards_price
 
 
 user_card_dict = load_cache()['user_cards']
 
-def check_cards_price(): 
+def main_cron_loop(): 
     while True:
-        if len(user_card_dict) == 0:
-            print("No cards to check")
-        else: 
-            for card_id,card in user_card_dict.items():
-                data_received = make_card_request(card)
-                cards_array = data_received.get(str(card_id), [])
-                if(cards_array.__len__() > 0):
-                    first_price = cards_array[0].get('price_cents')
-                    if(first_price < card.get('price')):
-                        print("Price is lower than the desired price")
-                else:
-                    print("No data received");
+        check_cards_price(user_card_dict)
         time.sleep(20)
 # instantiate the app
 app = Flask(__name__, static_folder='output')
@@ -58,10 +47,12 @@ def get_user_cards():
 
 @app.route('/api/deleteCard', methods=['POST'])
 def delete_user_card():
-    card_id = request.get_json().get('id')
-    del user_card_dict[card_id]
+    card = request.get_json()
+    card_id = str(card.get('id'))
+    if user_card_dict[card_id] is not None:
+        del user_card_dict[card_id]
     remove_user_card_from_cache(card_id)
-    return jsonify(request.get_json())
+    return jsonify(card)
 
 # cron_thread = threading.Thread(target=check_cards_price)
 # cron_thread.daemon = True
