@@ -27,11 +27,6 @@ const selectCard = async (card: Card) => {
 
 const setPrice = async (card: UserCard, price: number) => {
   userCards.value[card.id].price = price
-  try {
-    await updateUserCard({ ...card, price })
-  } catch (err) {
-    isError.value = true
-  }
 }
 
 const updateUserCard = (card: UserCard) => {

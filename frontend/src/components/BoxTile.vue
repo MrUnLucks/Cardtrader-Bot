@@ -93,9 +93,9 @@ const clickHandler = () => {
       <div class="box-tile__icons-container flex flex-col gap-2 items-center justify-between">
         <button
           @click="clickHandler"
-          class="cursor-pointer h-8 w-8 self-center items-center flex justify-center rounded-lg bg-white opacity-60 hover:opacity-80 transition-opacity duration-300 z-10"
+          class="cursor-pointer h-8 w-8 self-center items-center flex justify-center opacity-70 hover:opacity-90 transition-opacity duration-300 z-10"
         >
-          <PlayPause :is-running="isRunning" />
+          <PlayPause class="h-6 w-6" :is-running="isRunning" />
         </button>
         <button
           :disabled="isRunning"
