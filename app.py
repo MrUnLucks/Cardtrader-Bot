@@ -1,7 +1,5 @@
-# filepath: /d:/Repos/CardtraderBot/app.py
 from flask import Flask, send_from_directory, jsonify, request
 from flask_cors import CORS
-import time
 from apscheduler.schedulers.background import BackgroundScheduler
 from threading import Lock
 from cache import load_cache,update_user_cards_dict_cache
