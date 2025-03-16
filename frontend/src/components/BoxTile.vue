@@ -101,9 +101,9 @@ const clickHandler = () => {
           :disabled="isRunning"
           @click="emit('delete')"
           :class="[isRunning ? 'cursor-not-allowed' : 'hover:bg-red-500/50 cursor-pointer']"
-          class="flex justify-center items-center self-justify-end z-10 p-1 rounded-md transition-colors duration-300"
+          class="flex justify-center items-center self-justify-end z-10 p-1 rounded-md transition-colors duration-300 group"
         >
-          <Bin :class="isRunning ? 'fill-gray-800' : 'fill-black'" class="h-3 w-3" />
+          <Bin :class="isRunning ? 'fill-gray-800' : 'fill-black'" class="h-6 w-3" />
         </button>
       </div>
     </div>
