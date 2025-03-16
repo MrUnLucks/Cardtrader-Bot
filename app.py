@@ -1,6 +1,6 @@
 from flask import Flask, send_from_directory, jsonify, request, send_file
 from flask_cors import CORS
-from apscheduler.schedulers.background import BackgroundScheduler
+from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from threading import Lock
 from cache import load_cache,update_user_cards_dict_cache,update_chat_id_cache,update_auth_token_cache
 from cards_check import check_cards_price
@@ -8,6 +8,7 @@ from generate_qr_code import generate_qr_code
 import os
 from threading import Thread
 from telegram_bot import start_asyncio_telegram_loop
+import asyncio
 
 QR_CODE_PATH = "qrcode.png"
 
@@ -71,20 +72,20 @@ def get_qr_code():
 
 @app.route('/internal/register_token', methods=['POST'])
 def register_token():
+    global chat_id, auth_token
     data = request.get_json()
     if not data or "chat_id" not in data or "token" not in data:
         return jsonify({"error": "Invalid data"}), 400
-    global chat_id
+    
     chat_id = data["chat_id"]
     update_chat_id_cache(chat_id)
     token = data["token"]
-    global auth_token
     if token == auth_token:
         return jsonify({"message": "User registered successfully"}), 200
     return jsonify({"error": "Invalid token"}), 400
 
 job_lock = Lock()
-def check_cards_price_job():
+async def check_cards_price_job():
     if chat_id == '':
         return print('Job chat_id is None')
     if len(user_card_dict) == 0:
@@ -92,17 +93,28 @@ def check_cards_price_job():
     if job_lock.locked():
         return print("Previous job is still running, skipping this execution.")
     with job_lock:
-        check_cards_price(user_card_dict, chat_id)
+        await check_cards_price(user_card_dict, chat_id)
 
-scheduler = BackgroundScheduler()
-# scheduler.add_job(func=check_cards_price_job, trigger="interval", seconds=5)
-scheduler.start()
+scheduler = AsyncIOScheduler()
+scheduler.add_job(func=check_cards_price_job, trigger="interval", seconds=30)
 
 if __name__ == '__main__':
-    threadTelegram = Thread(target=start_asyncio_telegram_loop)
-    threadTelegram.daemon = True
-    threadTelegram.start()
-    try:
-        app.run()
-    except (KeyboardInterrupt, SystemExit):
-        scheduler.shutdown()
+    async def main():
+        # Start the Telegram bot
+        telegram_thread = Thread(target=start_asyncio_telegram_loop)
+        telegram_thread.daemon = True
+        telegram_thread.start()
+
+        # Start the AsyncIOScheduler
+        scheduler.start()
+
+        # Run the Flask app in an asyncio-compatible way
+        from hypercorn.asyncio import serve
+        from hypercorn.config import Config
+
+        config = Config()
+        config.bind = ["0.0.0.0:5000"]  # Adjust the host and port as needed
+        await serve(app, config)
+
+    # Use asyncio.run to start the main coroutine
+    asyncio.run(main())
