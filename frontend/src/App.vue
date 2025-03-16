@@ -4,6 +4,7 @@ import axios from 'axios'
 import Searchbar from './components/Searchbar.vue'
 import BoxTileLogicWrapper from './components/BoxTileLogicWrapper.vue'
 import IconDisconnect from './components/Icons/Disconnect.vue'
+import QRCode from './components/QRCode.vue'
 
 const userCards = ref<UserCards>({})
 
@@ -50,6 +51,7 @@ const isError = ref(false)
         @delete-card="userCards = $event"
       />
     </div>
+    <QRCode class="fixed bottom-0 z-20" />
     <div v-if="isError" class="group w-full relative flex justify-center">
       <IconDisconnect
         class="fill-red-500 cursor-pointer absolute group-hover:opacity-0 transition-opacity duration-300"

@@ -1,9 +1,11 @@
-from flask import Flask, send_from_directory, jsonify, request
+from flask import Flask, send_from_directory, jsonify, request, send_file
 from flask_cors import CORS
 from apscheduler.schedulers.background import BackgroundScheduler
 from threading import Lock
 from cache import load_cache,update_user_cards_dict_cache
 from cards_check import check_cards_price
+from generate_qr_code import generate_qr_code
+import os
 
 user_card_dict = load_cache()['user_cards']
 
@@ -46,6 +48,16 @@ def delete_user_card():
         del user_card_dict[card_id]
     update_user_cards_dict_cache(user_card_dict)
     return jsonify(user_card_dict)
+
+@app.route('/api/generateQrCode', methods=['GET'])
+def get_image():
+    image_path = "qrcode.png"
+    if not os.path.exists(image_path):
+        generate_qr_code('CardTraderScannerBot')
+    try:
+        return send_file(image_path, mimetype='image/png')
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
 
 job_lock = Lock()
 def check_cards_price_job():
