@@ -1,6 +1,6 @@
 from cardtrader_requests import make_card_request
 import json
-from bot import send_message
+from telegram_bot import send_message
 
 def check_cards_price(user_card_dict, chat_id):
     for card_id,card in user_card_dict.items():

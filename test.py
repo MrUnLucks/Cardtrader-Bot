@@ -2,7 +2,7 @@ import asyncio
 from flask import Flask, jsonify, request
 from threading import Thread
 from flask_cors import CORS
-from bot import send_message
+from telegram_bot import send_message
 import psutil
 import os
 import time

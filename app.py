@@ -7,7 +7,7 @@ from cards_check import check_cards_price
 from generate_qr_code import generate_qr_code
 import os
 from threading import Thread
-from bot import start_asyncio_telegram_loop
+from telegram_bot import start_asyncio_telegram_loop
 
 QR_CODE_PATH = "qrcode.png"
 
@@ -62,7 +62,7 @@ def get_qr_code():
     if auth_token == '':
         os.remove(QR_CODE_PATH)
     if not os.path.exists(QR_CODE_PATH):
-        auth_token = generate_qr_code('CardTraderScannerBot')
+        auth_token = generate_qr_code()
         update_auth_token_cache(auth_token)
     try:
         return send_file(QR_CODE_PATH, mimetype='image/png')

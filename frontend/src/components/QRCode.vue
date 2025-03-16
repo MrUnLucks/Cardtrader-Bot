@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import IconQrCode from './Icons/QrCode.vue'
-import IconClose from './Icons/Close.vue'
 import IconsArrowUp from './Icons/ArrowUp.vue'
 import axios from 'axios'
 
