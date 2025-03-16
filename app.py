@@ -2,12 +2,20 @@ from flask import Flask, send_from_directory, jsonify, request, send_file
 from flask_cors import CORS
 from apscheduler.schedulers.background import BackgroundScheduler
 from threading import Lock
-from cache import load_cache,update_user_cards_dict_cache
+from cache import load_cache,update_user_cards_dict_cache,update_chat_id_cache
 from cards_check import check_cards_price
 from generate_qr_code import generate_qr_code
 import os
+from threading import Thread
+from bot import start_asyncio_telegram_loop
 
-user_card_dict = load_cache()['user_cards']
+QR_CODE_PATH = "qrcode.png"
+global authentication_token
+authentication_token = None
+
+cache = load_cache()
+user_card_dict = cache['user_cards']
+chat_id = cache['chat_id']
 
 # instantiate the app
 app = Flask(__name__, static_folder='output')
@@ -50,28 +58,48 @@ def delete_user_card():
     return jsonify(user_card_dict)
 
 @app.route('/api/generateQrCode', methods=['GET'])
-def get_image():
-    image_path = "qrcode.png"
-    if not os.path.exists(image_path):
-        generate_qr_code('CardTraderScannerBot')
+def get_qr_code():
+    global authentication_token
+    if not os.path.exists(QR_CODE_PATH):
+        authentication_token = generate_qr_code('CardTraderScannerBot')
     try:
-        return send_file(image_path, mimetype='image/png')
+        return send_file(QR_CODE_PATH, mimetype='image/png')
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
+@app.route('/internal/register_token', methods=['POST'])
+def register_token():
+    data = request.get_json()
+    if not data or "chat_id" not in data or "token" not in data:
+        return jsonify({"error": "Invalid data"}), 400
+    global chat_id
+    chat_id = data["chat_id"]
+    update_chat_id_cache(chat_id)
+    print('global chat_id', chat_id)
+    token = data["token"]
+    global authentication_token
+    if token == authentication_token:
+        return jsonify({"message": "User registered successfully"}), 200
+    return jsonify({"error": "Invalid token"}), 400
+
 job_lock = Lock()
 def check_cards_price_job():
+    if chat_id == '':
+        return print('Job chat_id is None')
     if job_lock.locked():
         print("Previous job is still running, skipping this execution.")
         return
     with job_lock:
-        check_cards_price(user_card_dict)
+        check_cards_price(user_card_dict, chat_id)
 
 scheduler = BackgroundScheduler()
 # scheduler.add_job(func=check_cards_price_job, trigger="interval", seconds=5)
 scheduler.start()
 
 if __name__ == '__main__':
+    threadTelegram = Thread(target=start_asyncio_telegram_loop)
+    threadTelegram.daemon = True
+    threadTelegram.start()
     try:
         app.run()
     except (KeyboardInterrupt, SystemExit):

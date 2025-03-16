@@ -3,3 +3,4 @@ dist
 __pycache__
 .env
 /__cache.json
+/qrcode.png

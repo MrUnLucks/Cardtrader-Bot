@@ -5,7 +5,8 @@ CACHE_FILE = '__cache.json'
 
 default_cache = {
     'user_cards': {},
-    'alerts': {}
+    'alerts': {},
+    'chat_id': ''
 }
 
 def load_cache():
@@ -28,6 +29,12 @@ def update_alerts_cache(alerts_dict):
     cache_file = load_cache()
     # Merge the old cache with the updated user_cards_dict
     new_cache_file = {**cache_file, 'alerts': alerts_dict}
+    save_cache(new_cache_file)
+    
+def update_chat_id_cache(chat_id):
+    cache_file = load_cache()
+    # Merge the old cache with the updated user_cards_dict
+    new_cache_file = {**cache_file, 'chat_id': chat_id}
     save_cache(new_cache_file)
 
 load_cache()
