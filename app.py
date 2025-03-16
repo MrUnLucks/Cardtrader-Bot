@@ -3,7 +3,7 @@ from flask_cors import CORS
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from threading import Lock
 from cache import load_cache,update_user_cards_dict_cache,update_chat_id_cache,update_auth_token_cache
-from cards_check import check_cards_price
+from cards_check import check_cards_price,initialize_alerts
 from generate_qr_code import generate_qr_code
 import os
 from threading import Thread
@@ -16,6 +16,7 @@ cache = load_cache()
 user_card_dict = cache['user_cards']
 chat_id = cache['chat_id']
 auth_token = cache['auth_token']
+initialize_alerts()
 
 # instantiate the app
 app = Flask(__name__, static_folder='output')
@@ -60,7 +61,7 @@ def delete_user_card():
 @app.route('/api/generateQrCode', methods=['GET'])
 def get_qr_code():
     global auth_token
-    if auth_token == '':
+    if auth_token == '' and os.path.exists(QR_CODE_PATH):
         os.remove(QR_CODE_PATH)
     if not os.path.exists(QR_CODE_PATH):
         auth_token = generate_qr_code()
@@ -96,7 +97,7 @@ async def check_cards_price_job():
         await check_cards_price(user_card_dict, chat_id)
 
 scheduler = AsyncIOScheduler()
-scheduler.add_job(func=check_cards_price_job, trigger="interval", seconds=30)
+scheduler.add_job(func=check_cards_price_job, trigger="interval", seconds=5)
 
 if __name__ == '__main__':
     async def main():
