@@ -2,7 +2,7 @@ from flask import Flask, send_from_directory, jsonify, request, send_file
 from flask_cors import CORS
 from apscheduler.schedulers.background import BackgroundScheduler
 from threading import Lock
-from cache import load_cache,update_user_cards_dict_cache,update_chat_id_cache
+from cache import load_cache,update_user_cards_dict_cache,update_chat_id_cache,update_auth_token_cache
 from cards_check import check_cards_price
 from generate_qr_code import generate_qr_code
 import os
@@ -10,12 +10,11 @@ from threading import Thread
 from bot import start_asyncio_telegram_loop
 
 QR_CODE_PATH = "qrcode.png"
-global authentication_token
-authentication_token = None
 
 cache = load_cache()
 user_card_dict = cache['user_cards']
 chat_id = cache['chat_id']
+auth_token = cache['auth_token']
 
 # instantiate the app
 app = Flask(__name__, static_folder='output')
@@ -59,9 +58,12 @@ def delete_user_card():
 
 @app.route('/api/generateQrCode', methods=['GET'])
 def get_qr_code():
-    global authentication_token
+    global auth_token
+    if auth_token == '':
+        os.remove(QR_CODE_PATH)
     if not os.path.exists(QR_CODE_PATH):
-        authentication_token = generate_qr_code('CardTraderScannerBot')
+        auth_token = generate_qr_code('CardTraderScannerBot')
+        update_auth_token_cache(auth_token)
     try:
         return send_file(QR_CODE_PATH, mimetype='image/png')
     except Exception as e:
@@ -75,10 +77,9 @@ def register_token():
     global chat_id
     chat_id = data["chat_id"]
     update_chat_id_cache(chat_id)
-    print('global chat_id', chat_id)
     token = data["token"]
-    global authentication_token
-    if token == authentication_token:
+    global auth_token
+    if token == auth_token:
         return jsonify({"message": "User registered successfully"}), 200
     return jsonify({"error": "Invalid token"}), 400
 

@@ -6,7 +6,6 @@ def check_cards_price(user_card_dict, chat_id):
     for card_id,card in user_card_dict.items():
         data_received = make_card_request(card)
         cards_array = data_received.get(str(card_id), [])
-        print(chat_id)
         if(cards_array.__len__() < 0):
             return  print("No data received")
         for possible_card in cards_array:
