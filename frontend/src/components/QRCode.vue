@@ -36,7 +36,9 @@ const generateQrCode = async () => {
             class="fill-white rotate-180 hover:translate-y-1 transition-all duration-300"
           />
         </button>
-        <p class="qr-code__info-text">Scan this QR Code to link the Telegram bot to your cards</p>
+        <p class="qr-code__info-text text-center">
+          Scan this QR Code to link the Telegram bot to your cards
+        </p>
         <img class="max-w-[20vw]" :src="imageUrl" alt="QR Code" />
       </div>
     </div>
