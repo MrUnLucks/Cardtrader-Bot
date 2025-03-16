@@ -90,8 +90,7 @@ def check_cards_price_job():
     if len(user_card_dict) == 0:
         print('No cards to check')
     if job_lock.locked():
-        print("Previous job is still running, skipping this execution.")
-        return
+        return print("Previous job is still running, skipping this execution.")
     with job_lock:
         check_cards_price(user_card_dict, chat_id)
 
