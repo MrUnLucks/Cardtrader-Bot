@@ -3,8 +3,6 @@ import json
 from bot import send_message
 
 def check_cards_price(user_card_dict, chat_id):
-    if len(user_card_dict) == 0 or chat_id == '' or chat_id is None:
-        return print("No cards to check")
     for card_id,card in user_card_dict.items():
         data_received = make_card_request(card)
         cards_array = data_received.get(str(card_id), [])
