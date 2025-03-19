@@ -2,6 +2,20 @@ from cardtrader_requests import make_card_request
 import json
 from telegram_bot import send_message
 from cache import load_cache,update_alerts_cache
+import requests
+from dotenv import load_dotenv
+import os
+
+load_dotenv()
+CARDTRADER_API_KEY = os.getenv('CARDTRADER_API_KEY')
+
+headers = {
+        "Authorization": f"Bearer {CARDTRADER_API_KEY}",
+        "Content-Type": "application/json"
+    }
+
+def make_card_request(card):
+    return requests.get(f"https://api.cardtrader.com/api/v2/marketplace/products?blueprint_id={card.get('id')}", headers=headers).json()
 
 alerts_set = set()
 
