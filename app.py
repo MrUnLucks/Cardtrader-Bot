@@ -1,14 +1,12 @@
 from flask import Flask, send_from_directory, jsonify, request, send_file
 from flask_cors import CORS
-from apscheduler.schedulers.asyncio import AsyncIOScheduler
+from apscheduler.schedulers.background import BackgroundScheduler
 from threading import Lock
 from cache import load_cache,update_cache
 from cards_check import check_cards_price,initialize_alerts
 from generate_qr_code import generate_qr_code
 import os
-from threading import Thread
 from telegram_bot import check_auth_and_save_chat_id
-import asyncio
 
 QR_CODE_PATH = "qrcode.png"
 
@@ -81,10 +79,9 @@ def register_token():
     chat_id = result
     update_cache('chat_id', chat_id)
     return jsonify({"message": "User registered successfully"}), 200
-        
 
 job_lock = Lock()
-async def check_cards_price_job():
+def check_cards_price_job():
     if chat_id == '':
         return print('Job chat_id is None')
     if len(user_cards_dict) == 0:
@@ -92,23 +89,11 @@ async def check_cards_price_job():
     if job_lock.locked():
         return print("Previous job is still running, skipping this execution.")
     with job_lock:
-        await check_cards_price(user_cards_dict, chat_id)
+        check_cards_price(user_cards_dict, chat_id)
 
-scheduler = AsyncIOScheduler()
-scheduler.add_job(func=check_cards_price_job, trigger="interval", seconds=5)
+scheduler = BackgroundScheduler()
+scheduler.add_job(func=check_cards_price_job, trigger="interval", seconds=10)
+scheduler.start()
 
 if __name__ == '__main__':
-    async def main():
-        # Start the AsyncIOScheduler
-        scheduler.start()
-
-        # Run the Flask app in an asyncio-compatible way
-        from hypercorn.asyncio import serve
-        from hypercorn.config import Config
-
-        config = Config()
-        config.bind = ["0.0.0.0:5000"]  # Adjust the host and port as needed
-        await serve(app, config)
-
-    # Use asyncio.run to start the main coroutine
-    asyncio.run(main())
+    app.run()
