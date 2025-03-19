@@ -2,7 +2,7 @@ from flask import Flask, send_from_directory, jsonify, request, send_file
 from flask_cors import CORS
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from threading import Lock
-from cache import load_cache,update_user_cards_dict_cache,update_chat_id_cache,update_auth_token_cache
+from cache import load_cache,update_cache
 from cards_check import check_cards_price,initialize_alerts
 from generate_qr_code import generate_qr_code
 import os
@@ -13,7 +13,7 @@ import asyncio
 QR_CODE_PATH = "qrcode.png"
 
 cache = load_cache()
-user_card_dict = cache['user_cards']
+user_cards_dict = cache['user_cards']
 chat_id = cache['chat_id']
 auth_token = cache['auth_token']
 initialize_alerts()
@@ -41,22 +41,22 @@ def serve_static(path):
 @app.route('/api/updateUserCard', methods=['POST'])
 def update_user_card():
     card = request.get_json()
-    user_card_dict[str(card.get('id'))] = card
-    update_user_cards_dict_cache(user_card_dict)
-    return jsonify(user_card_dict)
+    user_cards_dict[str(card.get('id'))] = card
+    update_cache('user_cards', user_cards_dict)
+    return jsonify(user_cards_dict)
 
 @app.route('/api/getUserCards', methods=['GET'])
 def get_user_cards():
-    return jsonify(user_card_dict)
+    return jsonify(user_cards_dict)
 
 @app.route('/api/deleteCard', methods=['POST'])
 def delete_user_card():
     card = request.get_json()
     card_id = str(card.get('id'))
-    if user_card_dict[card_id] is not None:
-        del user_card_dict[card_id]
-    update_user_cards_dict_cache(user_card_dict)
-    return jsonify(user_card_dict)
+    if user_cards_dict[card_id] is not None:
+        del user_cards_dict[card_id]
+    update_cache('user_cards', user_cards_dict)
+    return jsonify(user_cards_dict)
 
 @app.route('/api/generateQrCode', methods=['GET'])
 def get_qr_code():
@@ -65,7 +65,7 @@ def get_qr_code():
         os.remove(QR_CODE_PATH)
     if not os.path.exists(QR_CODE_PATH):
         auth_token = generate_qr_code()
-        update_auth_token_cache(auth_token)
+        update_cache('auth_token', auth_token)
     try:
         return send_file(QR_CODE_PATH, mimetype='image/png')
     except Exception as e:
@@ -79,7 +79,7 @@ def register_token():
         return jsonify({"error": "Invalid data"}), 400
     
     chat_id = data["chat_id"]
-    update_chat_id_cache(chat_id)
+    update_cache('chat_id', chat_id)
     token = data["token"]
     if token == auth_token:
         return jsonify({"message": "User registered successfully"}), 200
@@ -89,12 +89,12 @@ job_lock = Lock()
 async def check_cards_price_job():
     if chat_id == '':
         return print('Job chat_id is None')
-    if len(user_card_dict) == 0:
+    if len(user_cards_dict) == 0:
         print('No cards to check')
     if job_lock.locked():
         return print("Previous job is still running, skipping this execution.")
     with job_lock:
-        await check_cards_price(user_card_dict, chat_id)
+        await check_cards_price(user_cards_dict, chat_id)
 
 scheduler = AsyncIOScheduler()
 scheduler.add_job(func=check_cards_price_job, trigger="interval", seconds=5)

@@ -1,7 +1,6 @@
-from cardtrader_requests import make_card_request
 import json
 from telegram_bot import send_message
-from cache import load_cache,update_alerts_cache
+from cache import load_cache,update_cache
 import requests
 from dotenv import load_dotenv
 import os
@@ -40,6 +39,6 @@ async def check_cards_price(user_card_dict, chat_id):
                     if card_id not in alerts_set:  # Check if the alert is new
                         print(possible_card.get('name_en'), card_id, possible_card.get('price_cents'))
                         alerts_set.add(card_id)  # Add to in-memory alerts
-                        update_alerts_cache(card_id)  # Update the cache
+                        update_cache('alerts', {card_id}, merge=True)  # Update the cache with the new alert
                         return await send_message(chat_id, json.dumps(possible_card))
     return None        

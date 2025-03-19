@@ -24,29 +24,27 @@ def save_cache(data):
     with open(CACHE_FILE, 'w') as f:
         json.dump(data_to_save, f)
 
-def update_user_cards_dict_cache(user_cards_dict):
-    cache_file = load_cache()
-    # Merge the old cache with the updated user_cards_dict
-    new_cache_file = {**cache_file, 'user_cards': user_cards_dict}
-    save_cache(new_cache_file)
+def update_cache(key, value, merge=False):
+    """
+    Updates a specific key in the cache.
 
-def update_alerts_cache(alert):
+    Args:
+        key (str): The key in the cache to update.
+        value: The new value to set for the key.
+        merge (bool): If True, merge the value with the existing value (for sets or dicts).
+    """
     cache_file = load_cache()
-    # Update the 'alerts' dictionary in place
-    cache_file['alerts'].update({alert})
-    # Merge the old cache with the updated user_cards_dict
-    save_cache(cache_file)
     
-def update_chat_id_cache(chat_id):
-    cache_file = load_cache()
-    # Merge the old cache with the updated user_cards_dict
-    new_cache_file = {**cache_file, 'chat_id': chat_id}
-    save_cache(new_cache_file)
-
-def update_auth_token_cache(auth_token):
-    cache_file = load_cache()
-    # Merge the old cache with the updated user_cards_dict
-    new_cache_file = {**cache_file, 'auth_token': auth_token}
-    save_cache(new_cache_file)
+    if merge and isinstance(cache_file.get(key), (set, dict)):
+        # Merge the value with the existing value
+        if isinstance(cache_file[key], set):
+            cache_file[key].update(value)
+        elif isinstance(cache_file[key], dict):
+            cache_file[key].update(value)
+    else:
+        # Overwrite the key with the new value
+        cache_file[key] = value
+    
+    save_cache(cache_file)
 
 load_cache()
