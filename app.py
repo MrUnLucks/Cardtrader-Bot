@@ -7,7 +7,7 @@ from cards_check import check_cards_price,initialize_alerts
 from generate_qr_code import generate_qr_code
 import os
 from threading import Thread
-from telegram_bot import start_asyncio_telegram_loop
+from telegram_bot import check_auth_and_save_chat_id
 import asyncio
 
 QR_CODE_PATH = "qrcode.png"
@@ -71,19 +71,17 @@ def get_qr_code():
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
-@app.route('/internal/register_token', methods=['POST'])
+@app.route('/api/registerToken', methods=['POST'])
 def register_token():
     global chat_id, auth_token
-    data = request.get_json()
-    if not data or "chat_id" not in data or "token" not in data:
-        return jsonify({"error": "Invalid data"}), 400
+    result = check_auth_and_save_chat_id(auth_token)
+    if result is None:
+        return jsonify({"error": "Invalid token"}), 400
     
-    chat_id = data["chat_id"]
+    chat_id = result
     update_cache('chat_id', chat_id)
-    token = data["token"]
-    if token == auth_token:
-        return jsonify({"message": "User registered successfully"}), 200
-    return jsonify({"error": "Invalid token"}), 400
+    return jsonify({"message": "User registered successfully"}), 200
+        
 
 job_lock = Lock()
 async def check_cards_price_job():
@@ -101,11 +99,6 @@ scheduler.add_job(func=check_cards_price_job, trigger="interval", seconds=5)
 
 if __name__ == '__main__':
     async def main():
-        # Start the Telegram bot
-        telegram_thread = Thread(target=start_asyncio_telegram_loop)
-        telegram_thread.daemon = True
-        telegram_thread.start()
-
         # Start the AsyncIOScheduler
         scheduler.start()
 

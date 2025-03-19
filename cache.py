@@ -46,5 +46,3 @@ def update_cache(key, value, merge=False):
         cache_file[key] = value
     
     save_cache(cache_file)
-
-load_cache()
