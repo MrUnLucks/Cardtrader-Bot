@@ -42,7 +42,7 @@ const isError = ref(false)
 <template>
   <main class="min-h-[100vh] p-4 flex flex-col items-center gap-4 text-white">
     <Searchbar @select-card="selectCard" />
-    <div class="w-[300px] flex flex-col gap-6">
+    <div class="flex flex-col gap-6">
       <BoxTileLogicWrapper
         v-for="card in userCards"
         :key="card.id"

@@ -18,6 +18,18 @@ const emit = defineEmits<{
 }>()
 
 const price = ref(props.card.price)
+const condition = ref<Condition>(props.card.condition || 'Any Condition')
+const language = ref<Language>(props.card.language || 'Any')
+
+const conditionOptions = [
+  'Any Condition',
+  'Near Mint',
+  'Slightly Played',
+  'Moderately Played',
+  'Played',
+]
+const conditionColors = ['#464c4e', '#567517', '#818801', '#9e7100', '#722505']
+const languageOptions = ['Any', 'En', 'It'] as const
 
 watchDebounced(
   price,
@@ -58,44 +70,75 @@ const clickHandler = () => {
 }
 </script>
 <template>
+  {{ condition }}
   <div
     class="box-tile__main-container relative rounded-lg border-2 transition-all duration-1000"
     :class="[isLoading ? 'border-orange-300' : isRunning ? 'border-green-300 ' : 'border-red-400 ']"
   >
-    <div class="box-tile__background-image overflow-hidden z-0 absolute inset-0 rounded-lg">
-      <img
-        :src="card.image_url"
-        class="opacity-50 scale-200 translate-y-1/30 translate-x-1/3 blur-xxs grayscale rounded-lg"
-      />
-    </div>
-    <div
-      class="box-tile__background-drop absolute inset-0 transition-all duration-1000"
-      :class="[isLoading ? 'bg-orange-300/30' : isRunning ? 'bg-green-300/30' : 'bg-red-400/30']"
-    />
-    <div class="box-tile__paragraphs-container p-2 flex gap-2 w-full">
-      <img :src="card.image_url" class="w-20 h-28 rounded-md z-10" />
-      <div class="box-tile__name_set_price flex flex-col gap-1 grow w-[152px]">
-        <p class="z-10 truncate">
-          {{ card.name }}
-        </p>
+    <div class="box-tile__paragraphs-container p-2 flex gap-4 w-full">
+      <img class="w-fit h-38 rounded-md z-10 no-select" :src="card.image_url" />
+
+      <div class="box-tile__name_set_price flex flex-col gap-1 grow max-w-[162px]">
+        <a
+          class="z-10 hover:underline hover:cursor-pointer"
+          :href="`https://www.cardtrader.com/en/cards/${card.image_url.split('/')[card.image_url.split('/').length - 1].split('_')[1].split('.')[0]}`"
+          target="_blank"
+        >
+          <p class="truncate">
+            {{ card.name }}
+          </p>
+        </a>
         <p class="italic text-sm text-cyan-200 z-10 truncate">{{ card.expansion.name }}</p>
-        <div class="mt-4 w-[90px] relative">
-          <input
-            type="text"
-            v-model="price"
-            class="w-full p-2 pr-5 bg-gray-700/80 rounded-sm outline-0 z-10"
-            :class="[isRunning ? 'text-gray-500 cursor-not-allowed' : '']"
-            :disabled="isRunning"
-          />
-          <p class="absolute top-1/2 right-0 -translate-y-1/2 mr-2 text-gray-500">€</p>
+        <div class="flex gap-2 z-10 items-center mt-4">
+          <div class="w-[90px] relative no-select">
+            <input
+              type="text"
+              v-model="price"
+              class="w-full p-2 pr-5 border border-gray-400 rounded-sm outline-0 z-10"
+              :class="[isRunning ? 'text-gray-500 cursor-not-allowed' : '']"
+              :disabled="isRunning"
+            />
+            <p class="absolute top-1/2 right-0 -translate-y-1/2 mr-2 text-gray-500">€</p>
+          </div>
+          <select
+            v-model="language"
+            class="grow p-1 outline-0 border border-gray-400 rounded-md h-10 z-10;"
+          >
+            <option
+              v-for="lang in languageOptions"
+              :value="lang"
+              class="text-black bg-transparent opacity-50"
+            >
+              <span>{{ lang }}</span>
+            </option>
+          </select>
         </div>
+        <select
+          class="p-1 outline-0 border border-gray-400 rounded-md h-10 z-10"
+          name="condition"
+          id="condition"
+          v-model="condition"
+        >
+          <option
+            class="text-black opacity-50"
+            :class="`bg-[${conditionColors[index]}]`"
+            v-for="(condition, index) in conditionOptions"
+            :value="condition"
+          >
+            {{ condition }}
+          </option>
+        </select>
       </div>
       <div class="box-tile__icons-container flex flex-col gap-2 items-center justify-between">
         <button
           @click="clickHandler"
-          class="cursor-pointer h-8 w-8 self-center items-center flex justify-center opacity-70 hover:opacity-90 transition-opacity duration-300 z-10"
+          class="cursor-pointer h-full w-full self-center items-center flex justify-center z-10 rounded-lg group"
         >
-          <PlayPause class="h-6 w-6" :is-running="isRunning" />
+          <PlayPause
+            class="h-8 w-8 fill-white transition-colors duration-300"
+            :is-running="isRunning"
+            :class="[isRunning ? '' : 'group-hover:fill-green-300/70']"
+          />
         </button>
         <button
           :disabled="isRunning"
@@ -107,6 +150,18 @@ const clickHandler = () => {
         </button>
       </div>
     </div>
+    <div
+      class="box-tile__background-image overflow-hidden z-0 absolute inset-0 rounded-lg no-select"
+    >
+      <img
+        :src="card.image_url"
+        class="opacity-50 scale-250 translate-y-1/30 translate-x-1/2 blur-xxs"
+      />
+    </div>
+    <div
+      class="box-tile__background-drop absolute inset-0 transition-all duration-1000"
+      :class="[isLoading ? 'bg-orange-300/30' : isRunning ? 'bg-green-300/30' : 'bg-red-400/30']"
+    />
     <Transition>
       <p
         v-if="error"
@@ -130,5 +185,13 @@ const clickHandler = () => {
 
 .blur-xxs {
   filter: blur(2px);
+}
+
+.no-select {
+  -moz-user-select: none;
+  -khtml-user-select: none;
+  -webkit-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
 }
 </style>

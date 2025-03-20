@@ -5,14 +5,14 @@ defineProps<{ isRunning: boolean }>()
   <svg
     width="20px"
     height="20px"
-    :viewBox="isRunning ? '0 0 24 24' : '0 0 14 16'"
+    :viewBox="isRunning ? '0 0 24 24' : '0 0 16 16'"
     xmlns="http://www.w3.org/2000/svg"
-    class="fill-black w-4 h-4"
+    class="w-4 h-4"
   >
     <path
       v-if="isRunning"
       d="M8 5V19M16 5V19"
-      stroke="#000000"
+      stroke="currentColor"
       stroke-width="2"
       stroke-linecap="round"
       stroke-linejoin="round"
