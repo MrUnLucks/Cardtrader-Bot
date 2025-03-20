@@ -34,7 +34,7 @@ const emit = defineEmits<{
       placeholder="Search for a card..."
     />
     <ul
-      class="p-2 overflow-y-auto hide-scrollbar bg-gray-600 rounded-lg"
+      class="p-2 overflow-y-auto hide-scrollbar bg-gray-600 rounded-lg absolute z-100"
       :class="[isHidden ? 'hidden' : '']"
     >
       <li

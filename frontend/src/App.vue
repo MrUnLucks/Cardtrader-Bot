@@ -51,7 +51,7 @@ const isError = ref(false)
         @delete-card="userCards = $event"
       />
     </div>
-    <QRCode class="fixed bottom-1 z-20" />
+    <QRCode class="z-20 mt-2" />
     <div v-if="isError" class="group w-full relative flex justify-center">
       <IconDisconnect
         class="fill-red-500 cursor-pointer absolute group-hover:opacity-0 transition-opacity duration-300"

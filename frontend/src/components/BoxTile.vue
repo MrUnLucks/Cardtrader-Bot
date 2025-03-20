@@ -70,7 +70,6 @@ const clickHandler = () => {
 }
 </script>
 <template>
-  {{ condition }}
   <div
     class="box-tile__main-container relative rounded-lg border-2 transition-all duration-1000"
     :class="[isLoading ? 'border-orange-300' : isRunning ? 'border-green-300 ' : 'border-red-400 ']"

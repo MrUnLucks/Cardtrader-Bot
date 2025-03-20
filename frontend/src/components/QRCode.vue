@@ -32,8 +32,9 @@ const registerAuthToken = async () => {
   <div>
     <div
       class="qr-code__button hover:-translate-y-4 hover:cursor-pointer transition-all duration-300 relative h-10 w-10"
+      @click="generateQrCode"
     >
-      <IconQrCode class="h-full w-full" @click="generateQrCode" />
+      <IconQrCode class="h-full w-full" />
       <IconsArrowUp class="absolute h-6 w-full" />
     </div>
     <div
