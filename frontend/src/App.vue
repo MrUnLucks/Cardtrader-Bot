@@ -18,9 +18,14 @@ onMounted(() => {
 
 const selectCard = async (card: Card) => {
   if (userCards.value[card.id.toString()]) return undefined
-  userCards.value[card.id.toString()] = { ...card, price: 0 }
+  userCards.value[card.id.toString()] = {
+    ...card,
+    price: 0,
+    condition: 'Any Condition',
+    language: 'Any',
+  }
   try {
-    await updateUserCard({ ...card, price: 0 })
+    await updateUserCard({ ...card, price: 0, condition: 'Any Condition', language: 'Any' })
   } catch (err) {
     isError.value = true
   }
