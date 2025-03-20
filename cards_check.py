@@ -4,6 +4,7 @@ from cache import load_cache,update_cache
 import requests
 from dotenv import load_dotenv
 import os
+import time
 
 load_dotenv()
 CARDTRADER_API_KEY = os.getenv('CARDTRADER_API_KEY')
@@ -23,22 +24,63 @@ def initialize_alerts():
     cache = load_cache()
     alerts_set = cache['alerts']
 
+CONDITION_PRIORITY = [
+    "Any Condition",  # Lowest priority
+    "Poor",
+    "Played",
+    "Moderately Played",
+    "Slightly Played",
+    "Near Mint"  # Highest priority
+]
+    
+def check_condition(card_condition, user_condition):
+    if user_condition == "Any Condition":
+        return True  # Always acceptable if the user selects "Any Condition"
+    
+    card_priority = CONDITION_PRIORITY.index(card_condition)
+    user_priority = CONDITION_PRIORITY.index(user_condition)
+    
+    # Check if the card's condition is "better or equal" to the user's condition
+    return card_priority >= user_priority
+
+def check_language(card_language, user_language):
+    if user_language == "Any":
+        return True
+    return card_language == user_language
+
 def check_cards_price(user_card_dict, chat_id):
     global alerts_set
-    for card_id,card in user_card_dict.items():
+    for card_id, card in user_card_dict.items():
         data_received = make_card_request(card)
         cards_array = data_received.get(str(card_id), [])
-        if(cards_array.__len__() < 0):
-            return  print("No data received")
+        if len(cards_array) <= 0:
+            print("No data received")
+            continue  # Skip to the next card if no data is received
         for possible_card in cards_array:
-            possible_price_cents = possible_card.get('price_cents')
+            possible_card_price_cents = possible_card.get('price_cents')
+            possible_card_condition = possible_card.get('properties_hash').get('condition')
+            possible_card_language = possible_card.get('properties_hash').get('mtg_language')
+            user_card_condition = card.get('condition')
+            user_card_language = card.get('language')
             user_card_price = int(card.get('price', 0))
-            if possible_price_cents < user_card_price:
-                if possible_card['user']['can_sell_sealed_with_ct_zero'] or possible_card['user']['can_sell_via_hub']:
-                    card_id = possible_card.get('id')
-                    if card_id not in alerts_set:  # Check if the alert is new
-                        print(possible_card.get('name_en'), card_id, possible_card.get('price_cents'))
-                        alerts_set.add(card_id)  # Add to in-memory alerts
-                        update_cache('alerts', {card_id}, merge=True)  # Update the cache with the new alert
-                        return send_message(chat_id, json.dumps(possible_card))
-    return None        
+            if card_id in alerts_set:  # Skip if the alert already exists
+                continue
+            if possible_card_price_cents >= user_card_price:
+                continue  # Skip to the next card if the price is not lower
+            if not (possible_card['user']['can_sell_sealed_with_ct_zero'] or possible_card['user']['can_sell_via_hub']):
+                continue  # Skip to the next card if the user cannot sell
+            if not check_condition(possible_card_condition, user_card_condition):
+                continue
+            if not check_language(possible_card_language, user_card_language):
+                continue
+            possible_card_id = possible_card.get('id')
+            try:
+                raise Exception("Simulated error")
+                send_message(chat_id, json.dumps(possible_card))
+                alerts_set.add(possible_card_id)  # Add to in-memory alerts
+                update_cache('alerts', {possible_card_id}, merge=True)  # Update the cache with the new alert
+            except:
+                print("\033[91mError; Can\'t send Telegram message or write alert in cache!\033[0m")
+                continue #TODO: error handling
+            time.sleep(2)
+    return None #TODO: error handling

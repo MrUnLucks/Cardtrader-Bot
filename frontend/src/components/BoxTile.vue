@@ -29,7 +29,11 @@ const conditionOptions = [
   'Played',
 ]
 const conditionColors = ['#464c4e', '#567517', '#818801', '#9e7100', '#722505']
-const languageOptions = ['Any', 'En', 'It'] as const
+const languageOptions = [
+  { label: 'Any', value: 'any' },
+  { label: 'En', value: 'en' },
+  { label: 'It', value: 'it' },
+] as const
 
 watchDebounced(
   [price, condition, language],
@@ -109,10 +113,10 @@ const clickHandler = () => {
           >
             <option
               v-for="lang in languageOptions"
-              :value="lang"
+              :value="lang.value"
               class="text-black bg-transparent opacity-50"
             >
-              <span>{{ lang }}</span>
+              {{ lang.label }}
             </option>
           </select>
         </div>
