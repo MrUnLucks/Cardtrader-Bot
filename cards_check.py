@@ -75,7 +75,6 @@ def check_cards_price(user_card_dict, chat_id):
                 continue
             possible_card_id = possible_card.get('id')
             try:
-                raise Exception("Simulated error")
                 send_message(chat_id, json.dumps(possible_card))
                 alerts_set.add(possible_card_id)  # Add to in-memory alerts
                 update_cache('alerts', {possible_card_id}, merge=True)  # Update the cache with the new alert
