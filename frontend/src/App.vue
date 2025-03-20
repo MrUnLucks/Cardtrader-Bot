@@ -17,8 +17,9 @@ onMounted(() => {
 })
 
 const selectCard = async (card: Card) => {
-  if (userCards.value[card.id.toString()]) return undefined
-  userCards.value[card.id.toString()] = {
+  const cardId = card.id.toString()
+  if (userCards.value[cardId]) return undefined
+  userCards.value[cardId] = {
     ...card,
     price: 0,
     condition: 'Any Condition',
@@ -31,8 +32,20 @@ const selectCard = async (card: Card) => {
   }
 }
 
-const setPrice = async (card: UserCard, price: number) => {
-  userCards.value[card.id].price = price
+const setProperties = async (card: UserCard, properties: UserProperties) => {
+  const cardId = card.id.toString()
+  const updatedCard = {
+    ...userCards.value[cardId],
+    ...properties,
+  }
+
+  userCards.value[cardId] = updatedCard
+
+  try {
+    await updateUserCard(updatedCard)
+  } catch (err) {
+    //handleError(err) TODO: error handling
+  }
 }
 
 const updateUserCard = (card: UserCard) => {
@@ -52,7 +65,7 @@ const isError = ref(false)
         v-for="card in userCards"
         :key="card.id"
         :card="card"
-        @set-price="setPrice(card, $event)"
+        @set-properties="setProperties(card, $event)"
         @delete-card="userCards = $event"
       />
     </div>

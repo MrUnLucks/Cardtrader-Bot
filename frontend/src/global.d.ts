@@ -18,11 +18,12 @@ declare global {
     | 'Any Condition'
 
   type Language = 'En' | 'It' | 'Any'
-  interface UserCard extends Card {
+  type UserProperties = {
     price: number
     condition: Condition
     language: Language
   }
+  interface UserCard extends Card, UserProperties {}
   interface UserCards {
     [id: string]: UserCard
   }

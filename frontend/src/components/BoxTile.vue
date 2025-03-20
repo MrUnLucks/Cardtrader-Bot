@@ -11,7 +11,7 @@ const props = defineProps<{
   isLoading: boolean
 }>()
 const emit = defineEmits<{
-  (e: 'set-price', price: number): void
+  (e: 'set-properties', properties: UserProperties): void
   (e: 'start'): void
   (e: 'pause'): void
   (e: 'delete'): void
@@ -32,11 +32,15 @@ const conditionColors = ['#464c4e', '#567517', '#818801', '#9e7100', '#722505']
 const languageOptions = ['Any', 'En', 'It'] as const
 
 watchDebounced(
-  price,
+  [price, condition, language],
   () => {
-    emit('set-price', price.value)
+    emit('set-properties', {
+      price: price.value,
+      condition: condition.value,
+      language: language.value,
+    })
   },
-  { debounce: 5000, maxWait: 1000 },
+  { debounce: 5000, maxWait: 3000 },
 )
 
 watch(
