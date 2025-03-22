@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import IconsAdd from '@/components/Icons/Add.vue'
+import CancelIcon from '@/components/Icons/Cancel.vue'
 import cardJSON from '@/assets/cards.json'
 
 const searchQuery = ref('')
@@ -18,7 +19,8 @@ const filteredCards = computed(() => {
 
 const selectCard = (card: Card) => {
   searchQuery.value = ''
-  emit('select-card', card)
+  const link_url = `https://www.cardtrader.com/en/cards/${card.image_url.split('/')[card.image_url.split('/').length - 1].split('_')[1].split('.')[0]}`
+  emit('select-card', { ...card, link_url })
 }
 
 const emit = defineEmits<{
@@ -27,14 +29,23 @@ const emit = defineEmits<{
 </script>
 <template>
   <div class="w-full">
-    <input
-      class="p-2 border-gray-500 border rounded-md w-full outline-0"
-      type="text"
-      v-model="searchQuery"
-      placeholder="Search for a card..."
-    />
+    <div class="relative">
+      <input
+        class="p-2 border-gray-500 border rounded-md w-full outline-0 pr-6"
+        type="text"
+        v-model="searchQuery"
+        placeholder="Search for a card..."
+      />
+      <div class="searchbar__input-icon absolute right-3 top-1/2 -translate-y-1/2">
+        <CancelIcon
+          class="hover:cursor-pointer"
+          @click="searchQuery = ''"
+          v-if="searchQuery != ''"
+        />
+      </div>
+    </div>
     <ul
-      class="p-2 overflow-y-auto hide-scrollbar bg-gray-600 rounded-lg absolute z-100"
+      class="p-2 hide-scrollbar overflow-y-auto max-h-[85vh] w-full bg-gray-600 rounded-lg absolute z-100"
       :class="[isHidden ? 'hidden' : '']"
     >
       <li

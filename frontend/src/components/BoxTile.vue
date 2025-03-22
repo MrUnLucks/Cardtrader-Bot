@@ -19,7 +19,7 @@ const emit = defineEmits<{
 
 const price = ref(props.card.price)
 const condition = ref<Condition>(props.card.condition || 'Any Condition')
-const language = ref<Language>(props.card.language || 'Any')
+const language = ref<Language>(props.card.language || 'any')
 
 const conditionOptions = [
   'Any Condition',
@@ -42,6 +42,7 @@ watchDebounced(
       price: price.value,
       condition: condition.value,
       language: language.value,
+      is_active: props.isRunning,
     })
   },
   { debounce: 5000, maxWait: 3000 },
@@ -83,14 +84,10 @@ const clickHandler = () => {
     :class="[isLoading ? 'border-orange-300' : isRunning ? 'border-green-300 ' : 'border-red-400 ']"
   >
     <div class="box-tile__paragraphs-container p-2 flex gap-4 w-full">
-      <img class="w-fit h-38 rounded-md z-10 no-select" :src="card.image_url" />
+      <img class="w-fit max-w-[110px] h-38 rounded-md z-10 no-select" :src="card.image_url" />
 
       <div class="box-tile__name_set_price flex flex-col gap-1 grow max-w-[162px]">
-        <a
-          class="z-10 hover:underline hover:cursor-pointer"
-          :href="`https://www.cardtrader.com/en/cards/${card.image_url.split('/')[card.image_url.split('/').length - 1].split('_')[1].split('.')[0]}`"
-          target="_blank"
-        >
+        <a class="z-10 underline hover:cursor-pointer" :href="card.link_url" target="_blank">
           <p class="truncate">
             {{ card.name }}
           </p>

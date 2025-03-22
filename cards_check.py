@@ -51,6 +51,8 @@ def check_language(card_language, user_language):
 def check_cards_price(user_card_dict, chat_id):
     global alerts_set
     for card_id, card in user_card_dict.items():
+        if not card.get('is_active'):
+            continue
         data_received = make_card_request(card)
         cards_array = data_received.get(str(card_id), [])
         if len(cards_array) <= 0:
@@ -81,5 +83,5 @@ def check_cards_price(user_card_dict, chat_id):
             except:
                 print("\033[91mError; Can\'t send Telegram message or write alert in cache!\033[0m")
                 continue #TODO: error handling
-            time.sleep(2)
+            time.sleep(0.5)
     return None #TODO: error handling

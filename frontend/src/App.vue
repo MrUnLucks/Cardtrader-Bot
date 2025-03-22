@@ -23,10 +23,17 @@ const selectCard = async (card: Card) => {
     ...card,
     price: 0,
     condition: 'Any Condition',
-    language: 'Any',
+    language: 'any',
+    is_active: false,
   }
   try {
-    await updateUserCard({ ...card, price: 0, condition: 'Any Condition', language: 'Any' })
+    await updateUserCard({
+      ...card,
+      price: 0,
+      condition: 'Any Condition',
+      language: 'any',
+      is_active: false,
+    })
   } catch (err) {
     isError.value = true
   }

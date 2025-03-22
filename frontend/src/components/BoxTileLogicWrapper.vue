@@ -5,7 +5,7 @@ import axios from 'axios'
 
 const props = defineProps<{ card: UserCard }>()
 const emit = defineEmits<{
-  (e: 'set-price', price: number): void
+  (e: 'set-properties', properties: UserProperties): void
   (e: 'delete-card', remainingCards: UserCards): void
 }>()
 
@@ -21,21 +21,20 @@ const isRunning = ref(false)
 const isServerError = ref(false)
 const isLoading = ref(false)
 
-const submitCard = async () => {
+const submitCard = async (isActive: boolean) => {
   isLoading.value = true
-  isRunning.value = true
+  isRunning.value = isActive
   isServerError.value = false
   try {
-    await axios.post('http://localhost:5000/api/updateUserCard', cardRef.value)
+    await axios.post('http://localhost:5000/api/updateUserCard', {
+      ...cardRef.value,
+      is_active: isActive,
+    })
   } catch (error) {
     isServerError.value = true
-    isRunning.value = false
+    isRunning.value = !isActive
   }
   isLoading.value = false
-}
-
-const pauseCard = () => {
-  isRunning.value = false
 }
 
 const deleteCard = async () => {
@@ -51,9 +50,9 @@ const deleteCard = async () => {
 </script>
 <template>
   <BoxTile
-    @start="submitCard"
-    @pause="pauseCard"
-    @set-price="emit('set-price', $event)"
+    @start="submitCard(true)"
+    @pause="submitCard(false)"
+    @set-properties="emit('set-properties', $event)"
     @delete="deleteCard"
     :is-running="isRunning"
     :is-server-error="isServerError"

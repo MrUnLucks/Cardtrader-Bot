@@ -3,6 +3,7 @@ declare global {
     name: string
     image_url: string
     id: number
+    link_url: string
     expansion: {
       code: string
       game_id: number
@@ -17,11 +18,12 @@ declare global {
     | 'Played'
     | 'Any Condition'
 
-  type Language = 'En' | 'It' | 'Any'
+  type Language = 'en' | 'it' | 'any'
   type UserProperties = {
     price: number
     condition: Condition
     language: Language
+    is_active: boolean
   }
   interface UserCard extends Card, UserProperties {}
   interface UserCards {
