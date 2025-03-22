@@ -17,7 +17,7 @@ watch(
   },
 )
 
-const isRunning = ref(false)
+const isRunning = ref(props.card.is_active)
 const isServerError = ref(false)
 const isLoading = ref(false)
 
