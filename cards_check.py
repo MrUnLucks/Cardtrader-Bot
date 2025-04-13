@@ -1,4 +1,3 @@
-import json
 from telegram_bot import send_message
 from cache import load_cache,update_cache
 import requests
@@ -48,14 +47,20 @@ def check_language(card_language, user_language):
         return True
     return card_language == user_language
 
+def add_card_to_cache(card_id):
+    alerts_set.add(card_id)
+    update_cache('alerts', {card_id}, merge=True)
+
 def check_cards_price(user_card_dict, chat_id):
     global alerts_set
     for card_id, card in user_card_dict.items():
         card_counter = 0
+        is_multiple_card_message_sent = False
         if not card.get('is_active'):
             continue
         data_received = make_card_request(card)
         cards_array = data_received.get(str(card_id), [])
+        print(alerts_set)
         if len(cards_array) <= 0:
             print("No data received")
             continue  # Skip to the next card if no data is received
@@ -76,10 +81,17 @@ def check_cards_price(user_card_dict, chat_id):
                 continue
             if not check_language(possible_card_language, user_card_language):
                 continue
-            # if(card_counter > 2):
-            #     send_message(chat_id, f"Multiple cards found for {card.get('name')}, click this link to see them all:{card.get('link_url')}")
-            #     continue 
             possible_card_id = possible_card.get('id')
+            if is_multiple_card_message_sent:
+                add_card_to_cache(possible_card_id)
+                continue
+            if (card_counter > 1):
+                try:
+                    send_message(chat_id, f"Multiple cards found for {card.get('name')}\n [Click to see them all]({card.get('link_url')})")
+                    is_multiple_card_message_sent = True  # Set the flag to avoid sending more messages
+                except Exception as e:
+                    print(f"\033[91mError; Can't send Telegram message: {e}\033[0m")
+                continue 
             formatted_user_card_price = f"{user_card_price / 100:.2f}".replace(".", ",")
             formatted_possible_card_price = f"{possible_card_price_cents / 100:.2f}".replace(".", ",")
             try:
@@ -92,8 +104,7 @@ def check_cards_price(user_card_dict, chat_id):
                     f"[Click here to view the card]({card.get('link_url')})"
                 )
                 send_message(chat_id, message)
-                alerts_set.add(possible_card_id)  # Add to in-memory alerts
-                # update_cache('alerts', {possible_card_id}, merge=True)  # Update the cache with the new alert
+                add_card_to_cache(possible_card_id)
             except:
                 print("\033[91mError; Can\'t send Telegram message or write alert in cache!\033[0m")
                 continue #TODO: error handling

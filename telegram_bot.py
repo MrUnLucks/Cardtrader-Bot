@@ -11,7 +11,8 @@ application = Application.builder().token(TELEGRAM_TOKEN).build()
 def send_message(chat_id, text):
     url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
     payload = {"chat_id": chat_id, "text": text, "parse_mode": "MarkdownV2"}
-    requests.post(url, json=payload)
+    response = requests.post(url, json=payload)
+    print(response.text)
 
 def check_auth_and_save_chat_id(auth_token):
     url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/getUpdates"
