@@ -91,7 +91,7 @@ def check_cards_price_job():
     with job_lock:
         check_cards_price(user_cards_dict, chat_id)
 
-SECONDS_INTERVAL = 60 * 3
+SECONDS_INTERVAL = 60 * 20
 
 scheduler = BackgroundScheduler()
 scheduler.add_job(func=check_cards_price_job, trigger="interval", seconds=SECONDS_INTERVAL)

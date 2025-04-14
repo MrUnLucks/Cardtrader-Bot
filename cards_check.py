@@ -60,7 +60,6 @@ def check_cards_price(user_card_dict, chat_id):
             continue
         data_received = make_card_request(card)
         cards_array = data_received.get(str(card_id), [])
-        print(alerts_set)
         if len(cards_array) <= 0:
             print("No data received")
             continue  # Skip to the next card if no data is received
@@ -68,10 +67,11 @@ def check_cards_price(user_card_dict, chat_id):
             possible_card_price_cents = possible_card.get('price_cents')
             possible_card_condition = possible_card.get('properties_hash').get('condition')
             possible_card_language = possible_card.get('properties_hash').get('mtg_language')
+            possible_card_id = possible_card.get('id')
             user_card_condition = card.get('condition')
             user_card_language = card.get('language')
             user_card_price = int(card.get('price', 0))
-            if card_id in alerts_set:  # Skip if the alert already exists
+            if possible_card_id in alerts_set:  # Skip if the alert already exists
                 continue
             if possible_card_price_cents >= user_card_price:
                 continue  # Skip to the next card if the price is not lower
@@ -81,7 +81,6 @@ def check_cards_price(user_card_dict, chat_id):
                 continue
             if not check_language(possible_card_language, user_card_language):
                 continue
-            possible_card_id = possible_card.get('id')
             if is_multiple_card_message_sent:
                 add_card_to_cache(possible_card_id)
                 continue
